@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cronograma de Obra - Propuesta Técnica</title>
+    
+    <!-- Tailwind CSS (Estilos modernos) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React y ReactDOM (Librerías para la interactividad) -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel (Para que el navegador entienda el código moderno) -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Estilos personalizados para animaciones y scrollbar -->
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #171717; }
+        ::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #f97316; }
+        .stripe-bg {
+            background: repeating-linear-gradient(
+                45deg,
+                #f59e0b,
+                #f59e0b 10px,
+                #000000 10px,
+                #000000 20px
+            );
+        }
+    </style>
+</head>
+<body class="bg-neutral-900 text-slate-200">
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // --- Definición de Iconos (SVG inline para no depender de librerías externas complejas) ---
+        const IconBase = ({ children, className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                {children}
+            </svg>
+        );
+
+        const Hammer = (props) => <IconBase {...props}><path d="m15 12-8.5 8.5c-.83.83-2.17.83-3 0 0 0 0 0 0 0a2.12 2.12 0 0 1 0-3L12 9"/><path d="M17.64 15 22 10.64"/><path d="m20.91 11.7-1.25-1.25c-.6-.6-.93-1.4-.93-2.25V7.86c0-.55.45-1 .99-1.02H19.7c1.37.02 2.5 1.15 2.52 2.52v.03c-.02.85-.35 1.65-.95 2.25l-1.25 1.25a.87.87 0 0 0-.11 1.04z"/><path d="M10 2 2 10"/><path d="m14 2 1.9 1.9a2 2 0 0 1 .58 1.4L16.5 7.5a2 2 0 0 1-.58 1.4L14 11"/></IconBase>;
+        const HardHat = (props) => <IconBase {...props}><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/><path d="M14 6a6 6 0 0 1 6 6v3"/><path d="M4 15v-3a6 6 0 0 1 6-6"/><rect x="2" y="15" width="20" height="4" rx="1"/></IconBase>;
+        const Construction = (props) => <IconBase {...props}><rect x="2" y="6" width="20" height="8" rx="1"/><path d="M17 14v7"/><path d="M7 14v7"/><path d="M17 3v3"/><path d="M7 3v3"/><path d="M10 14 2.3 6.3"/><path d="m14 6 7.7 7.7"/><path d="m8 6 8 8"/></IconBase>;
+        const BrickWall = (props) => <IconBase {...props}><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/><path d="M15 9V3"/><path d="M9 3v6"/><path d="M15 21v-6"/><path d="M3 15h18"/></IconBase>;
+        const PaintBucket = (props) => <IconBase {...props}><path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"/><path d="m5 2 5 5"/><path d="M2 13h15"/><path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z"/></IconBase>;
+        const Zap = (props) => <IconBase {...props}><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></IconBase>;
+        const Calendar = (props) => <IconBase {...props}><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></IconBase>;
+        const AlertTriangle = (props) => <IconBase {...props}><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></IconBase>;
+        const CheckCircle2 = (props) => <IconBase {...props}><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></IconBase>;
+        const ChevronDown = (props) => <IconBase {...props}><path d="m6 9 6 6 6-6"/></IconBase>;
+        const ChevronUp = (props) => <IconBase {...props}><path d="m18 15-6-6-6 6"/></IconBase>;
+        const Ruler = (props) => <IconBase {...props}><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></IconBase>;
+        const MessageCircle = (props) => <IconBase {...props}><path d="m3 21 1.9-5.7a8.5 8.5 0 1 1 3.8 3.8z"/></IconBase>;
+
+        // --- Componente Principal ---
+        const ConstructionTimeline = () => {
+            const [expandedPhase, setExpandedPhase] = React.useState(0);
+
+            // Datos del proyecto
+            const phases = [
+                {
+                    id: 1,
+                    title: "Fase 1: Preliminares y Demolición",
+                    duration: "Semana 1",
+                    icon: <Hammer className="w-6 h-6 text-black" />,
+                    description: "Preparación del sitio y estructuras existentes para recibir la nueva obra.",
+                    tasks: [
+                        { name: "Retiro de estructura existente", detail: "Desmontaje manual y retiro de escombro (Ver ref. imagen)." },
+                        { name: "Corte de paredes", detail: "Corte preciso para inserción y colado de columnas nuevas." },
+                        { name: "Excavación Manual", detail: "Uso de rotomartillo a gasolina para cepas de zapatas." }
+                    ],
+                    materials: ["Equipo de corte", "Rotomartillo a gasolina", "Herramienta menor"]
+                },
+                {
+                    id: 2,
+                    title: "Fase 2: Cimentación y Estructura PB",
+                    duration: "Semana 1 - 2",
+                    icon: <Construction className="w-6 h-6 text-black" />,
+                    description: "Levantamiento de la estructura principal de soporte desde cimientos.",
+                    tasks: [
+                        { name: "4 Zapatas Aisladas (1x1m)", detail: "Armado varilla 3/8\", estribos @20cm con alambrón." },
+                        { name: "4 Columnas (20x20cm x 3m)", detail: "Concreto f'c 200 hecho en obra. Armado varilla 3/4\" @20cm." },
+                        { name: "Vigas/Trabes de carga", detail: "2 Trabes (30x30cm) de 4m + 2 Trabes (30x30cm) de 3m. Estribos @20cm." }
+                    ],
+                    materials: ["Concreto f'c 200", "Varilla 3/4\" y 3/8\"", "Alambrón", "Cimbra"]
+                },
+                {
+                    id: 3,
+                    title: "Fase 3: Entrepiso y Muros Nivel 2",
+                    duration: "Semana 3",
+                    icon: <BrickWall className="w-6 h-6 text-black" />,
+                    description: "Construcción de la primera losa y levantamiento de muros del segundo piso.",
+                    tasks: [
+                        { name: "Losa Aligerada 1 (12m²)", detail: "Armado varilla 3/8\", refuerzos de 1/2\"." },
+                        { name: "Muros Block Aligerado #15", detail: "2 muros (4m ancho x 3m alto) + 1 muro (3m ancho x 3m alto)." },
+                        { name: "4 Castillos Armex", detail: "Esquineros de 3m de altura para confinamiento." },
+                        { name: "Dala de Cerramiento", detail: "11 metros lineales con Armex." }
+                    ],
+                    materials: ["Block #15 aligerado", "Armex", "Concreto", "Material aligerante"]
+                },
+                {
+                    id: 4,
+                    title: "Fase 4: Cubierta y Obra Gris Exterior",
+                    duration: "Semana 4",
+                    icon: <HardHat className="w-6 h-6 text-black" />,
+                    description: "Techumbre final, volados y detalles de albañilería exterior.",
+                    tasks: [
+                        { name: "Losa Aligerada 2 (12m²)", detail: "Techo final. Armado varilla 3/8\", refuerzos de 1/2\"." },
+                        { name: "Volado de Concreto", detail: "4 metros lineales." },
+                        { name: "Detalles de Azotea", detail: "Chaflán (3ml), Bota aguas (4ml), Impermeabilizante (12m² + volado)." },
+                        { name: "Enjarre Exterior (Estuco)", detail: "33m² en muros + 4ml en volado." }
+                    ],
+                    materials: ["Impermeabilizante", "Mortero/Estuco", "Aditivos"]
+                },
+                {
+                    id: 5,
+                    title: "Fase 5: Instalaciones y Acabados Finos",
+                    duration: "Semana 5",
+                    icon: <PaintBucket className="w-6 h-6 text-black" />,
+                    description: "Instalaciones eléctricas, yeso interior y pisos.",
+                    tasks: [
+                        { name: "Instalación Eléctrica", detail: "Centro para luminaria, apagador sencillo, 2 tomacorrientes." },
+                        { name: "Yeso (Interior)", detail: "42m² en paredes + 12m² en techo." },
+                        { name: "Piso Cerámico", detail: "12m² de instalación." }
+                    ],
+                    materials: ["Yeso", "Cableado/Accesorios", "Cerámica", "Pegazulejo"]
+                }
+            ];
+
+            const risks = [
+                "Fraguado del concreto (Tiempo técnico necesario)",
+                "Suministro de materiales especiales",
+                "Condiciones climáticas (Lluvia afecta excavación/colado)",
+                "Imprevistos en demolición de estructura antigua"
+            ];
+
+            return (
+                <div className="min-h-screen bg-neutral-900 text-slate-200 font-sans pb-12">
+                    {/* Header / Portada */}
+                    <div className="bg-gradient-to-r from-yellow-500 via-orange-500 to-yellow-500 p-1">
+                        <div className="bg-neutral-900 px-6 py-10 text-center">
+                            <div className="flex justify-center mb-4">
+                                <HardHat className="w-16 h-16 text-yellow-500" />
+                            </div>
+                            <h1 className="text-4xl font-bold text-white mb-2 tracking-wide uppercase">
+                                Propuesta de Obra
+                            </h1>
+                            <p className="text-yellow-500 font-medium text-lg">Ampliación Nivel 2 y Refuerzo Estructural</p>
+                            <div className="mt-6 flex flex-wrap justify-center gap-4 text-sm text-neutral-400">
+                                <span className="flex items-center gap-2"><Ruler size={16}/> 12m² Ampliación</span>
+                                <span className="flex items-center gap-2"><Calendar size={16}/> Est. 5-6 Semanas</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="max-w-3xl mx-auto px-4 mt-8">
+                        
+                        {/* Intro Card */}
+                        <div className="bg-neutral-800 border-l-4 border-orange-500 p-6 rounded-r-lg shadow-lg mb-10">
+                            <h2 className="text-xl font-bold text-white flex items-center gap-2 mb-3">
+                                <CheckCircle2 className="text-orange-500"/> Objetivo del Proyecto
+                            </h2>
+                            <p className="text-neutral-300 leading-relaxed">
+                                Ejecución integral de refuerzo estructural y ampliación de segundo nivel, 
+                                garantizando seguridad estructural con concreto f'c 200 y acabados de alta calidad.
+                            </p>
+                        </div>
+
+                        {/* Timeline Container */}
+                        <div className="relative">
+                            {/* Vertical Line */}
+                            <div className="absolute left-6 top-0 bottom-0 w-1 bg-neutral-700"></div>
+
+                            {phases.map((phase, index) => {
+                                const isOpen = expandedPhase === index;
+                                
+                                return (
+                                    <div key={phase.id} className="mb-8 relative pl-16">
+                                        {/* Timeline Dot/Icon */}
+                                        <div 
+                                            className={`absolute left-0 top-0 w-12 h-12 rounded-full flex items-center justify-center z-10 border-4 border-neutral-900 cursor-pointer transition-colors duration-300 ${isOpen ? 'bg-orange-500 shadow-[0_0_15px_rgba(249,115,22,0.5)]' : 'bg-yellow-400'}`}
+                                            onClick={() => setExpandedPhase(isOpen ? -1 : index)}
+                                        >
+                                            {phase.icon}
+                                        </div>
+
+                                        {/* Content Card */}
+                                        <div 
+                                            className={`bg-neutral-800 rounded-lg overflow-hidden transition-all duration-300 border border-neutral-700 hover:border-orange-500/50 ${isOpen ? 'shadow-lg ring-1 ring-orange-500/30' : ''}`}
+                                        >
+                                            {/* Card Header */}
+                                            <div 
+                                                className="p-5 cursor-pointer flex justify-between items-center"
+                                                onClick={() => setExpandedPhase(isOpen ? -1 : index)}
+                                            >
+                                                <div>
+                                                    <span className="text-orange-400 text-xs font-bold uppercase tracking-wider mb-1 block">
+                                                        {phase.duration}
+                                                    </span>
+                                                    <h3 className="text-lg font-bold text-white">{phase.title}</h3>
+                                                </div>
+                                                {isOpen ? <ChevronUp className="text-neutral-400"/> : <ChevronDown className="text-neutral-400"/>}
+                                            </div>
+
+                                            {/* Expanded Content */}
+                                            {isOpen && (
+                                                <div className="px-5 pb-5 bg-neutral-800/50 border-t border-neutral-700">
+                                                    <p className="text-neutral-400 text-sm mb-4 italic mt-2">
+                                                        {phase.description}
+                                                    </p>
+                                                    
+                                                    <div className="space-y-3">
+                                                        <h4 className="text-white font-semibold text-sm flex items-center gap-2">
+                                                            <Zap size={14} className="text-yellow-400"/> Actividades Clave:
+                                                        </h4>
+                                                        <ul className="space-y-2">
+                                                            {phase.tasks.map((task, i) => (
+                                                                <li key={i} className="bg-neutral-700/50 p-3 rounded border-l-2 border-yellow-500">
+                                                                    <div className="font-medium text-slate-200 text-sm">{task.name}</div>
+                                                                    <div className="text-xs text-slate-400 mt-1">{task.detail}</div>
+                                                                </li>
+                                                            ))}
+                                                        </ul>
+                                                    </div>
+
+                                                    <div className="mt-4 pt-3 border-t border-neutral-700">
+                                                        <span className="text-xs font-bold text-orange-400 uppercase">Materiales Principales:</span>
+                                                        <p className="text-xs text-neutral-400 mt-1">
+                                                            {phase.materials.join(" • ")}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+
+                        {/* Contratiempos / Buffer Section */}
+                        <div className="mt-12 bg-neutral-900 border border-yellow-600/30 rounded-xl p-6 relative overflow-hidden">
+                            {/* Stripes Background Effect */}
+                            <div className="absolute top-0 left-0 w-full h-2 stripe-bg opacity-80"></div>
+                            
+                            <h3 className="text-xl font-bold text-yellow-500 flex items-center gap-2 mb-4 mt-2">
+                                <AlertTriangle className="animate-pulse"/> Consideración de Holguras
+                            </h3>
+                            <p className="text-neutral-300 text-sm mb-4">
+                                El cronograma incluye márgenes técnicos, pero los siguientes factores podrían ajustar la fecha de entrega final:
+                            </p>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                {risks.map((risk, idx) => (
+                                    <div key={idx} className="flex items-start gap-2 text-sm text-neutral-400 bg-neutral-800 p-2 rounded">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-orange-500 mt-1.5 flex-shrink-0"></span>
+                                        {risk}
+                                    </div>
+                                ))}
+                            </div>
+                            <div className="mt-4 text-center">
+                                <p className="text-xs text-neutral-500 uppercase tracking-widest">
+                                    Compromiso de Calidad y Seguridad
+                                </p>
+                            </div>
+                        </div>
+                        
+                        {/* Footer WhatsApp CTA */}
+                        <div className="mt-10 mb-6 text-center">
+                            <p className="text-neutral-400 text-sm mb-4">
+                                ¿Le interesa comenzar o tiene alguna duda técnica? Contáctenos en cualquier momento.
+                            </p>
+                            <a 
+                                href="https://wa.link/gplpqr" 
+                                target="_blank" 
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-2 bg-green-600 hover:bg-green-500 text-white font-bold py-3 px-8 rounded-full transition-all duration-300 shadow-lg hover:shadow-green-500/30 transform hover:-translate-y-1"
+                            >
+                                <MessageCircle className="w-5 h-5" />
+                                Contactar por WhatsApp
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<ConstructionTimeline />);
+    </script>
+</body>
+</html>
